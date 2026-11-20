@@ -42,6 +42,15 @@ final class Strings {
         name(id: sound.id, fallback: sound.displayName)
     }
 
+    /// 미션 표시명(편집 화면 칩): 없음 / 흔들기 / 따라쓰기
+    func missionName(_ mission: MissionType) -> String {
+        switch mission {
+        case .none: self["mission_none"]
+        case .shake: self["mission_shake"]
+        case .transcription: self["mission_transcription"]
+        }
+    }
+
     private func name(id: String, fallback catalogName: String) -> String {
         table[id] ?? fallback[id] ?? catalogName
     }

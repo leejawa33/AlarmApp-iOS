@@ -39,7 +39,7 @@ struct RingView: View {
             switch phase {
             case .ring: ringContent
             case .mission: missionContent
-            case .complete: MissionCompleteView()
+            case .complete: MissionCompleteView(messageKey: info.mission == .none ? "ring_dismissed" : "mission_complete")
             }
         }
         .animation(.spring(response: 0.4, dampingFraction: 0.8), value: phase)
@@ -88,7 +88,10 @@ struct RingView: View {
                 if !info.memo.text.isEmpty { memoCard }
                 Spacer()
                 VStack(spacing: 10) {
-                    Button(strings["mission_start"]) { startMission() }
+                    // 미션 없음이면 같은 자리에서 바로 끈다(미루기·메모·소리는 미션이 있을 때와 같다).
+                    Button(strings[info.mission == .none ? "ring_dismiss" : "mission_start"]) {
+                        if info.mission == .none { complete() } else { startMission() }
+                    }
                         .buttonStyle(CTAButtonStyle(height: 56))
                         .scaleEffect(pulse ? 1.03 : 1)
                     if let snooze = info.snooze, snooze.canSnooze { snoozeButton(snooze) }
@@ -136,6 +139,9 @@ struct RingView: View {
     @ViewBuilder
     private var missionContent: some View {
         switch info.mission {
+        case .none:
+            // 미션 없음은 미션 화면을 거치지 않는다(`알람 끄기` → 완료). 혹시 들어오면 바로 끈다.
+            Color.clear.onAppear(perform: complete)
         case .shake:
             ShakeMissionView(target: info.shakeCount, onComplete: complete)
         case .transcription:
@@ -183,7 +189,7 @@ struct RingView: View {
         #if DEBUG
         if let mission = DebugLaunch.consumeMission() {
             info.mission = mission
-            phase = .mission
+            if mission != .none { phase = .mission }
         }
         #endif
         UIApplication.shared.isIdleTimerDisabled = true // 울리는 동안 화면이 꺼지지 않게
@@ -267,6 +273,7 @@ struct RingView: View {
         }
     }
 
+    /// 미션 완료와 미션 없음의 `알람 끄기`가 함께 쓰는 정지 경로(지금 울림만 정지, 반복 예약은 유지).
     private func complete() {
         guard phase != .complete else { return }
         phase = .complete

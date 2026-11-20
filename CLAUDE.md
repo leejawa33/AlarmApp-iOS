@@ -4,13 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 현재 상태
 
-**Phase 1 기능 구현은 끝났습니다.** 메인 / 편집 / 미션 문장 고르기 / 설정·언어 / 실행 화면 / 미션(흔들기·따라쓰기, 한·영 문장) / 미리보기, SwiftData + AlarmKit 연동까지 동작하고 테스트가 통과합니다(2026-11-16 기준 168개). 퀵알람(11.7)·알람 미루기(11.6)·권한 화면(4·7절)·이번만 변경(11.3)·메모 읽어주기(11.5)까지 구현했습니다(기획서 11절 전부).
+**Phase 1 기능 구현은 끝났습니다.** 메인 / 편집 / 미션 문장 고르기 / 설정·언어 / 실행 화면 / 미션(흔들기·따라쓰기, 한·영 문장) / 미리보기, SwiftData + AlarmKit 연동까지 동작하고 테스트가 통과합니다(2026-11-20 기준 전부 통과). 퀵알람(11.7)·알람 미루기(11.6)·권한 화면(4·7절)·이번만 변경(11.3)·메모 읽어주기(11.5)까지 구현했습니다(기획서 11절 전부). 미션 선택 사항(`없음`, 기획서 개정 2026-11-20)도 구현했습니다.
 AlarmKit 동작(권한 창, 실제 울림, "미션하러 가기" 버튼)과 퀵알람(무음 모드에서도 소리·진동으로 울리는지)은 **실기기에서 아직 확인하지 않았습니다**. 시뮬레이터에서는 권한 요청이 창 없이 바로 거부되지만, 설정 앱에서 알람천국 권한을 켜면 AlarmKit 예약까지는 동작합니다(로그 `Scheduled alarm` 확인).
 
 **다음 할 일 (순서대로):**
 1. **실기기 검증** — 아래 "실기기 확인 목록". 서명 팀(`DEVELOPMENT_TEAM`)은 사용자가 Xcode에서 지정해야 합니다. 결과에 따라 흔들기 임계값, 소리 길이(30초 제한) 등을 보정합니다.
 2. **출시 준비** — App Store Connect 앱 등록(번들 ID `com.alarmheaven.alarm`은 확정), 개인정보 처리 방침·스크린샷 등 스토어 자료.
 3. **기획서 11절 확장 구현**(이번만 변경·메모 읽어주기·알람 미루기·퀵알람, 기획서 개정 2026-11-15). 권장 순서: ① 일회성(고정 날짜) AlarmKit 예약 실기기 스파이크(예약 개수 한도, 앱 미실행 시 지속성) → ② 퀵알람(**구현 완료, 실기기 확인 전**) → ③ 알람 미루기(**구현 완료, 실기기 확인 전**) → ④ 이번만 변경(**구현 완료, 실기기 확인 전**) → ⑤ 메모 읽어주기(**구현 완료, 실기기 확인 전**). 요일별 다른 시각·순환 일정·달력 직접 지정은 이번 범위 밖(`docs/알람천국_추가_기능_검토.md`에 후속 후보로 보존). 1번 실기기 검증과 병행해도 됩니다.
+4. **미션 선택 사항(미션 없음)** — 기획서 개정 2026-11-20, **구현 완료, 실기기 확인 전**(아래 확인 목록 ⑰).
 
 사용자는 15년차 백엔드 엔지니어입니다. iOS 개념은 Spring 비유(Service, Repository, Entity, DTO 등)로 설명하면 잘 통합니다. 설명은 항상 한국어로 합니다.
 
@@ -53,7 +54,7 @@ AlarmKit 동작(권한 창, 실제 울림, "미션하러 가기" 버튼)과 퀵�
 - 실행 화면 큰 시각은 24시간제 `HH:mm`(`RingView.clock`), 리스트 시각은 오전/오후 형식(`Strings.time`)입니다.
 - Preview는 `.previewEnvironment()` / `PreviewHost`(메모리 저장소 + 샘플)를 씁니다.
 
-시뮬레이터 수동 확인용 DEBUG 실행 인자(`App/DebugLaunch.swift`): `-demoSeed`(샘플 알람 3개, 첫 알람은 미루기 켬), `-demoScreen new|quick|edit|snooze|schedule|exception|settings|permissions|permissionGuide|language|prompts|preview|ring|openSettings`(실행당 한 번만 동작), `-demoMemoryScheduler`(AlarmKit 대신 메모리 스케줄러로 예약 성공 상태 확인), `-demoScrollAnchor 0.6`/`-demoScrollBottom`(알람 편집 화면 스크롤 위치), `-demoPermission authorized|denied|notDetermined`(알람 권한 상태 주입, `DebugPermissionScheduler`), `-demoMission shake|transcription`(실행 화면에서 바로 미션), `-demoLanguage en|ko`(저장된 언어 설정은 두고 이번 실행만), 언어 확인은 `-AppleLanguages "(en)"`.
+시뮬레이터 수동 확인용 DEBUG 실행 인자(`App/DebugLaunch.swift`): `-demoSeed`(샘플 알람 3개, 첫 알람은 미루기 켬), `-demoScreen new|quick|edit|snooze|schedule|exception|settings|permissions|permissionGuide|language|prompts|preview|ring|openSettings`(실행당 한 번만 동작), `-demoMemoryScheduler`(AlarmKit 대신 메모리 스케줄러로 예약 성공 상태 확인), `-demoScrollAnchor 0.6`/`-demoScrollBottom`(알람 편집 화면 스크롤 위치), `-demoPermission authorized|denied|notDetermined`(알람 권한 상태 주입, `DebugPermissionScheduler`), `-demoMission none|shake|transcription`(실행 화면에서 바로 미션, `none`은 `알람 끄기` 버튼이 있는 실행 화면), `-demoLanguage en|ko`(저장된 언어 설정은 두고 이번 실행만), 언어 확인은 `-AppleLanguages "(en)"`.
 
 ```sh
 xcrun simctl launch booted com.alarmheaven.alarm -demoSeed -demoScreen edit
@@ -99,12 +100,13 @@ AlarmKit 연동 규칙 (`Adapter/AlarmKit/AlarmKitScheduler.swift`, `Adapter/Ala
 - 메모: `Alarm.memoText/memoReadEnabled/memoLanguageRaw`(최대 200자), 이번만 변경은 `MemoMode`(기본/이번만 다른/읽지 않기)로 구분(`EffectiveMemo.resolve`). 실행 화면 진입 후 **회차당 한 번** `MemoSpeaker`(`AVSpeechSynthesizer`)로 읽고, 미션 시작·완료·화면 종료·미루기 때 멈춥니다. 미루기 재울림은 `SnoozeRecord.memoRead`를 이어받아 다시 읽지 않습니다. 미리보기도 한 번 읽습니다(편집 화면에서 미리 들어보기). 시스템 알람이 아직 울리고 있으면 앱이 같은 소리를 이어받고 시스템 알람은 `silenceSystemRing`으로 멈춘 뒤(반복 예약은 유지), 읽는 동안 앱 소리 볼륨을 0.1로 낮추고 끝나면 복구합니다(`RingSoundPlayer.duckedVolume`). 오디오 세션은 `RingSoundPlayer.activateSession`으로 통일하고, 세션 활성화 실패·앱 비활성 상태면 활성화 때/0.5초 뒤 다시 시도하며 읽기를 시작한 뒤에만 `memoSpoken`을 세웁니다. 읽는 중에는 앱 소리 정지가 세션을 끄지 않습니다. 음성은 **시스템 설정(말하기 콘텐츠)을 따릅니다**: 앱 언어가 시스템 언어와 같으면 `utterance.voice`를 지정하지 않고(`MemoSpeaker.usesSystemVoice`), 다르면 앱 언어 기본 음성을 지정합니다. 앱 안 음성 선택은 후속 과제이고 메모 번역은 없습니다. iOS 26.0~26.1에서 `AVSpeechSynthesisVoice(language:)`가 사용자 선택을 무시한다는 포럼 보고가 있어 음성을 지정하지 않는 경로를 기본으로 합니다(실기기 확인 필요).
 
 실행 화면·미션 규칙 (`UI/Ring/`, `Domain/Value/ShakeCounter.swift`, `Adapter/Device/MotionShakeDetector.swift`, `Adapter/Device/RingSoundPlayer.swift`):
+- **미션 없음**(`MissionType.none`, 저장값 `"none"` — 문자열 저장이라 마이그레이션 없음): 실행 화면의 `미션 시작` 자리에 `알람 끄기`(`ring_dismiss`)가 있고, 누르면 미션 완료와 같은 `complete()`(→ `completeMission`, 지금 울림만 정지)로 `ring_dismissed` 피드백 후 닫힙니다. 밀어서 중단 → 앱 열기, 앱 소리 이어받기, 메모 읽기, 미루기는 미션이 있는 알람과 같습니다. 알람을 못 찾을 때·문구 파일이 없을 때의 흔들기 대체는 그대로입니다(`없음`은 사용자가 저장한 경우에만). 편집 화면 칩 순서는 `MissionType.allCases`(없음 / 흔들기 / 따라쓰기), 이름은 `Strings.missionName`.
 - 미리보기도 같은 `RingView`(`.preview(draft)`)입니다. 미션을 해 볼 수 있지만 알람을 정지하지 않고, 완료하면 닫힙니다.
 - 소리: 시스템 알람이 `.alerting`이 아니면(앱을 열자 시스템 소리가 멈춘 경우 등) 앱이 카탈로그 mp3를 `.playback`으로 반복 재생합니다. 미리보기도 앱이 재생합니다. 영상은 항상 음소거입니다.
 - 흔들기: Core Motion `userAcceleration` 크기 ≥ 4.0g(약 39.2 m/s²)를 1회, 0.35초 안의 피크는 무시, 시작 0.5초는 무시(`ShakeCounter`). 센서가 없으면(시뮬레이터) 시스템 흔들기 제스처(`UIWindow.motionEnded`), 시뮬레이터 빌드에서는 진행 링 탭으로도 1회. **임계값은 실기기에서 조정 필요.**
 - 따라쓰기: 알람이 고른 문장(`Alarm.promptIDs`, **빈 배열 = 전체**) 중 무작위 하나, 입력이 `TranscriptionPrompts.isMatch`를 만족하는 즉시 완료. 문장 선택은 편집 화면 → `PromptPickerView`(카테고리 탭·탭별 전체 선택·문장별 체크, 0개면 확인 불가). 저장 규칙은 `PromptSelection`(전부 고르면 빈 배열로 저장, 모르는 id만 남으면 전체로 대체). 문구는 `transcription_prompts.json`의 `categories`(한/영 표시명) + `prompts[].category` + `prompts[].text`(**같은 id에 `ko`/`en` 문장**)입니다. 앱 언어 문장으로 출제·판정하고 없으면 한국어로 대체하므로, 알람의 문장 선택은 언어를 바꿔도 유지됩니다. 문장을 추가할 때는 두 언어를 함께 넣고, 띄어쓰기가 헷갈리지 않는 짧은 문장으로 씁니다. 영어는 첫 글자만 대문자(입력창이 문장 첫 글자 자동 대문자), 중간 대문자·아포스트로피 금지(iOS가 ’로 바꿔 불일치). `TranscriptionPromptDataTests`가 검사합니다. 문구 파일이 없으면 흔들기로 대체(미션 없이 꺼지면 안 됨). 알람을 못 찾으면(삭제됨) 카탈로그 기본값 + 흔들기.
 
-실기기 확인 목록: ① 알람 첫 저장 시 권한 창과 `NSAlarmKitUsageDescription` 문구 ② 지정 시각에 커스텀 소리로 울림(`아침이 왔다잖아`는 33.7초라 30초 제한에 걸리는지) ③ "미션하러 가기"를 누르면 앱이 열리고 소리가 계속 나는지 ④ 시스템 중지 버튼 노출 여부 ⑤ 설정에서 권한을 끄면 메인에 경고 배너 ⑥ 앱이 꺼진/백그라운드/포그라운드 상태 각각에서 울릴 때 실행 화면이 뜨는지 ⑦ 흔들기 임계값(너무 쉽거나 어려운지) ⑧ 미션 완료 시 소리가 멈추고 다음 요일 예약이 유지되는지 ⑨ 무음 모드에서 앱 안 소리가 나는지 ⑩ 영어 따라쓰기에서 입력창 첫 글자 자동 대문자, 한글 조합 중 판정이 자연스러운지 ⑪ 앱 설정 링크(`설정 열기`)가 iPhone 설정의 알람천국 항목으로 가는지(시뮬레이터에서는 설정 메인으로 감) ⑫ 퀵알람: 고른 분 뒤에 울리는지, 무음 모드에서도 소리·진동이 나는지, 중지 버튼으로 미션 없이 꺼지는지, 앱을 종료해도 울리는지, 울릴 때 미션 실행 화면이 뜨지 않는지, 종료 후 메인에서 사라지는지, 한도 5개 초과 안내 ⑬ 알람 미루기: 버튼을 누르면 소리가 멈추고 간격 뒤 다시 울리는지, 앱을 종료해도 울리는지, 재울림에서 "미션하러 가기"로 실행 화면이 열리는지, 횟수 도달 시 버튼이 사라지는지, 미션 완료 후 대기 중 재울림이 없는지 ⑭ 권한: 앱 권한 화면의 상태 배지·`허용하기`/`설정 열기`, 권한을 껐을 때 안내 화면 표시와 `설정 바로 가기` 이동 ⑮ 이번만 변경: 변경 요일이 앱을 종료한 뒤에도 일회성 알람으로 울리는지(변경일 새 시각 · 이후 주 기본 시각), 변경일 이후 앱을 열면 반복으로 복구되는지, 건너뛴 날 안 울리는지, 일회성 예약 개수 한도 ⑯ 메모 읽어주기: 실행 화면 진입 후 음성이 알람 소리와 어울리는지(볼륨 0.3 감소), 무음 모드, 한/영 음성, 미루기 재울림에서 다시 읽지 않는지
+실기기 확인 목록: ① 알람 첫 저장 시 권한 창과 `NSAlarmKitUsageDescription` 문구 ② 지정 시각에 커스텀 소리로 울림(`아침이 왔다잖아`는 33.7초라 30초 제한에 걸리는지) ③ "미션하러 가기"를 누르면 앱이 열리고 소리가 계속 나는지 ④ 시스템 중지 버튼 노출 여부 ⑤ 설정에서 권한을 끄면 메인에 경고 배너 ⑥ 앱이 꺼진/백그라운드/포그라운드 상태 각각에서 울릴 때 실행 화면이 뜨는지 ⑦ 흔들기 임계값(너무 쉽거나 어려운지) ⑧ 미션 완료 시 소리가 멈추고 다음 요일 예약이 유지되는지 ⑨ 무음 모드에서 앱 안 소리가 나는지 ⑩ 영어 따라쓰기에서 입력창 첫 글자 자동 대문자, 한글 조합 중 판정이 자연스러운지 ⑪ 앱 설정 링크(`설정 열기`)가 iPhone 설정의 알람천국 항목으로 가는지(시뮬레이터에서는 설정 메인으로 감) ⑫ 퀵알람: 고른 분 뒤에 울리는지, 무음 모드에서도 소리·진동이 나는지, 중지 버튼으로 미션 없이 꺼지는지, 앱을 종료해도 울리는지, 울릴 때 미션 실행 화면이 뜨지 않는지, 종료 후 메인에서 사라지는지, 한도 5개 초과 안내 ⑬ 알람 미루기: 버튼을 누르면 소리가 멈추고 간격 뒤 다시 울리는지, 앱을 종료해도 울리는지, 재울림에서 "미션하러 가기"로 실행 화면이 열리는지, 횟수 도달 시 버튼이 사라지는지, 미션 완료 후 대기 중 재울림이 없는지 ⑭ 권한: 앱 권한 화면의 상태 배지·`허용하기`/`설정 열기`, 권한을 껐을 때 안내 화면 표시와 `설정 바로 가기` 이동 ⑮ 이번만 변경: 변경 요일이 앱을 종료한 뒤에도 일회성 알람으로 울리는지(변경일 새 시각 · 이후 주 기본 시각), 변경일 이후 앱을 열면 반복으로 복구되는지, 건너뛴 날 안 울리는지, 일회성 예약 개수 한도 ⑯ 메모 읽어주기: 실행 화면 진입 후 음성이 알람 소리와 어울리는지(볼륨 0.3 감소), 무음 모드, 한/영 음성, 미루기 재울림에서 다시 읽지 않는지 ⑰ 미션 없음: 밀어서 중단 → 앱 실행 화면에 `알람 끄기`, 누르면 소리가 멈추고 다음 요일 예약이 유지되는지, 미루기 재울림도 `알람 끄기`로 끝나는지
 
 ## 빌드 / 테스트
 
@@ -132,12 +134,12 @@ xcodebuild -project AlarmApp-iOS.xcodeproj -scheme AlarmApp -destination 'platfo
 **핵심 흐름:** 알람 시각이 되면 AlarmKit이 시스템 알림을 울립니다. 시스템의 주 액션은 "끄기"가 아니라 **앱 열기**입니다. 앱이 열리면 실행 화면 → 미션 수행 → 미션 완료 시 알람 정지 순서로 진행됩니다.
 실행 화면에는 뒤로가기로 끄는 경로가 없습니다. OS가 Stop 버튼을 강제로 노출하는 경우는 피할 수 없는 리스크로 받아들입니다.
 
-**데이터 모델:** `Alarm`, `MissionType`(shake | transcription), `MediaAsset`, `SoundAsset`, `AppSettings`, `TranscriptionPrompt`.
+**데이터 모델:** `Alarm`, `MissionType`(none | shake | transcription), `MediaAsset`, `SoundAsset`, `AppSettings`, `TranscriptionPrompt`.
 SwiftData가 원본이고 AlarmKit 스케줄은 여기에 동기화합니다. 생성·수정·on/off·삭제 시 **SwiftData와 AlarmKit을 함께 갱신**해야 합니다.
 
 **도메인 규칙:**
 - 알람은 최대 10개까지이고, 초과하면 추가를 막습니다. 요일은 1개 이상, 타이틀은 필수입니다. 반복 알람만 지원합니다(현재 코드 기준. 기획서 11절의 퀵알람·미루기·이번만 변경 회차가 구현되면 일회성 예약이 생깁니다).
-- 미션은 알람당 정확히 1개입니다. 흔들기는 10회(`assets_catalog.json`의 `defaultCount`)입니다. 따라쓰기는 trim 후 **대소문자 구분 완전 일치**로 판정합니다(`transcription_prompts.json`의 `rules`).
+- 미션은 알람당 최대 1개, 선택 사항입니다(`MissionType.none`). 새 알람 기본값은 흔들기이고, `없음`은 사용자가 고릅니다. 흔들기는 10회(`assets_catalog.json`의 `defaultCount`)입니다. 따라쓰기는 trim 후 **대소문자 구분 완전 일치**로 판정합니다(`transcription_prompts.json`의 `rules`).
 - 새 알람의 기본값은 미션 = 흔들기, 미디어·소리 = 카탈로그에서 `default: true`인 항목입니다(현재 미디어 `와장창 댕댕이` 영상, 소리 `아침이 왔다잖아`).
 - 실행 화면 미디어는 **전체 화면 배경 동영상**입니다. 음소거·반복 재생하고, 그 위에 날짜·시각(상단 1/3), 타이틀, 미션 시작(하단)을 올립니다. 영상 재생이 알람 소리를 끊으면 안 됩니다.
 - 리스트에는 "다음 울림까지 N시간 M분"을 보여주고, 해당 값이 없으면 숨깁니다.

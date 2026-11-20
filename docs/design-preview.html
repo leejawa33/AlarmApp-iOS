@@ -684,7 +684,7 @@
 
   <div class="flow">
     <b>핵심 흐름</b> 시스템 알람 울림 → <b>미션하러 가기</b>로 앱 열기 → 실행 화면 → [<b>미루기</b>(켠 경우) · <b>미션 시작</b>] → 미션 완료 → 알람 정지.
-    끄는 경로는 미션 완료뿐이며, 예외는 미션 없는 <b>퀵알람</b>입니다.
+    미션은 알람별 선택이라, 미션을 <b>없음</b>으로 둔 알람은 실행 화면의 <b>알람 끄기</b>로 끕니다. 실행 화면 없이 바로 꺼지는 것은 <b>퀵알람</b>뿐입니다.
   </div>
 
   <!-- ================= A. 기본 기능 ================= -->
@@ -757,7 +757,7 @@
               <div class="days"><i>일</i><i class="on">월</i><i class="on">화</i><i class="on">수</i><i class="on">목</i><i class="on">금</i><i>토</i></div></div>
             <div class="block"><label>타이틀</label><div style="font-weight:700">일찍 일어나기</div></div>
             <div class="block"><label>미션</label>
-              <div class="chips"><span>흔들기 10회</span><b>따라쓰기</b></div>
+              <div class="chips"><span>없음</span><span>흔들기 10회</span><b>따라쓰기</b></div>
               <div class="row" style="margin-top:8px;padding:10px 12px;font-size:13px">미션 문장 <span class="v">5개 선택 ›</span></div></div>
             <div class="block"><label>미디어 · 소리</label>
               <div class="chips"><b>와장창 댕댕이</b><span>아침이 왔다잖아</span></div></div>
@@ -841,7 +841,7 @@
 
     <!-- A7 실행 -->
     <div class="phone-wrap">
-      <div class="phone-label">8. 알람 실행<small>전체 화면 배경 영상(음소거·반복)</small></div>
+      <div class="phone-label">8. 알람 실행<small>전체 화면 배경 영상(음소거·반복) · 미션 없음이면 버튼이 「알람 끄기」</small></div>
       <div class="phone"><div class="notch"></div>
         <div class="screen-ring video">
           <div class="status" style="color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.2)"><span>06:30</span><span>▮▮▮ 🔋</span></div>
@@ -989,7 +989,7 @@
           <div class="nav"><span class="link">‹ 편집</span><span>미루기</span><span></span></div>
           <div class="stack" style="gap:8px">
             <div class="row">미루기 사용 <div class="toggle on" style="grid-row:auto"></div></div>
-            <div class="muted" style="padding:0 4px">울릴 때 실행 화면의 미루기 버튼으로 잠시 뒤 다시 울리게 해요. 끄려면 미션을 해야 해요.</div>
+            <div class="muted" style="padding:0 4px">울릴 때 실행 화면의 미루기 버튼으로 잠시 뒤 다시 울리게 해요. 다시 울려도 끄는 방법은 같아요.</div>
             <div class="group-label" style="margin:6px 4px 0">간격</div>
             <div class="chips" style="flex-wrap:wrap;gap:6px"><span style="flex:0 0 calc(20% - 5px);padding:9px 0">1분</span><span style="flex:0 0 calc(20% - 5px);padding:9px 0">3분</span><b style="flex:0 0 calc(20% - 5px);padding:9px 0">5분</b><span style="flex:0 0 calc(20% - 5px);padding:9px 0">10분</span><span style="flex:0 0 calc(20% - 5px);padding:9px 0">15분</span><span style="flex:0 0 calc(20% - 5px);padding:9px 0">20분</span><span style="flex:0 0 calc(20% - 5px);padding:9px 0">25분</span><span style="flex:0 0 calc(20% - 5px);padding:9px 0">30분</span><span style="flex:0 0 calc(20% - 5px);padding:9px 0">45분</span><span style="flex:0 0 calc(20% - 5px);padding:9px 0">60분</span></div>
             <div class="group-label" style="margin:6px 4px 0">횟수 제한</div>

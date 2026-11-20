@@ -176,7 +176,7 @@ struct AlarmEditView: View {
         Block(label: strings["edit_mission"]) {
             HStack(spacing: 8) {
                 ForEach(MissionType.allCases, id: \.self) { mission in
-                    Chip(title: strings[mission == .shake ? "mission_shake" : "mission_transcription"],
+                    Chip(title: strings.missionName(mission),
                          isSelected: draft.mission == mission) { draft.mission = mission }
                 }
             }

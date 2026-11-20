@@ -146,8 +146,9 @@ struct TranscriptionMissionView: View {
     }
 }
 
-/// 미션 완료 짧은 피드백
+/// 미션 완료(또는 미션 없음의 `알람 끄기`) 짧은 피드백
 struct MissionCompleteView: View {
+    var messageKey = "mission_complete"
     @Environment(Strings.self) private var strings
     @State private var appeared = false
 
@@ -159,7 +160,7 @@ struct MissionCompleteView: View {
                     .font(.system(size: 96, weight: .bold))
                     .foregroundStyle(Theme.sun)
                     .scaleEffect(appeared ? 1 : 0.4)
-                Text(strings["mission_complete"])
+                Text(strings[messageKey])
                     .font(Theme.rounded(24, weight: .heavy))
                     .foregroundStyle(Theme.text)
                     .multilineTextAlignment(.center)

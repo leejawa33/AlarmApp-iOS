@@ -83,6 +83,74 @@ struct CompleteMissionTests {
     }
 }
 
+/// 미션 선택 사항(기획서 개정 2026-11-20): 없음이면 실행 화면의 `알람 끄기`로 끈다.
+@MainActor
+struct NoMissionTests {
+    @Test func newAlarmDefaultStaysShakeAndNoneIsSelectable() throws {
+        let container = try ModelContainer(for: Alarm.self, QuickAlarm.self, SnoozeRecord.self, DayException.self, OccurrenceRecord.self, AppSettings.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let service = AlarmService(context: container.mainContext, catalog: try AssetCatalog.load(), scheduler: InMemoryAlarmScheduler())
+        #expect(service.makeDefaultDraft().mission == .shake)
+        #expect(MissionType.allCases == [.none, .shake, .transcription]) // 편집 화면 칩 순서
+    }
+
+    @Test func noneIsSavedAndResolvedWithSnoozeKept() async throws {
+        let container = try ModelContainer(for: Alarm.self, QuickAlarm.self, SnoozeRecord.self, DayException.self, OccurrenceRecord.self, AppSettings.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let catalog = try AssetCatalog.load()
+        let service = AlarmService(context: container.mainContext, catalog: catalog, scheduler: InMemoryAlarmScheduler())
+        var draft = service.makeDefaultDraft()
+        draft.title = "가볍게 기상"
+        draft.mission = .none
+        draft.snoozeEnabled = true
+        let alarm = try await service.create(draft)
+        #expect(alarm.missionRaw == "none")
+        #expect(alarm.draft.mission == .none)
+
+        let info = RingInfo.resolve(mode: .live(alarmID: alarm.id), catalog: catalog, context: container.mainContext)
+        #expect(info.mission == .none)
+        #expect(info.snooze != nil)      // 미루기는 미션이 없어도 같다
+        #expect(info.soundURL != nil)
+        #expect(info.mediaURL != nil)
+    }
+
+    /// 기존에 저장된 값은 그대로 읽힌다(저장값은 문자열이라 마이그레이션이 필요 없다)
+    @Test func existingStoredMissionsAreKept() {
+        #expect(MissionType(rawValue: "shake") == .shake)
+        #expect(MissionType(rawValue: "transcription") == .transcription)
+    }
+
+    @Test func dismissingNoMissionAlarmStopsOnlyThisRing() async throws {
+        let container = try ModelContainer(for: Alarm.self, QuickAlarm.self, SnoozeRecord.self, DayException.self, OccurrenceRecord.self, AppSettings.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let scheduler = InMemoryAlarmScheduler()
+        let service = AlarmService(context: container.mainContext, catalog: try AssetCatalog.load(), scheduler: scheduler)
+        var draft = service.makeDefaultDraft()
+        draft.title = "기상"
+        draft.mission = .none
+        let alarm = try await service.create(draft)
+        await service.completeMission(alarmID: alarm.id) // `알람 끄기`도 같은 정지 경로
+        #expect(scheduler.stopped == [alarm.id])
+        #expect(scheduler.scheduled[alarm.id] != nil)
+    }
+
+    @Test func missionNamesAndDismissStringsInBothLanguages() {
+        let strings = Strings(language: "ko")
+        for lang in ["ko", "en"] {
+            strings.setLanguage(lang)
+            for mission in MissionType.allCases {
+                #expect(!strings.missionName(mission).isEmpty)
+            }
+            for key in ["mission_none", "ring_dismiss", "ring_dismissed"] {
+                #expect(strings[key] != key, "\(lang) \(key)")
+            }
+        }
+        strings.setLanguage("en")
+        #expect(strings.missionName(.none) == "None")
+        #expect(strings["ring_dismiss"] == "Turn Off Alarm")
+    }
+}
+
 /// 알람별 미션 문장 선택 (빈 배열 = 전체)
 struct PromptSelectionTests {
     let prompts: TranscriptionPrompts = try! TranscriptionPrompts.load(from: AssetCatalog.load())
