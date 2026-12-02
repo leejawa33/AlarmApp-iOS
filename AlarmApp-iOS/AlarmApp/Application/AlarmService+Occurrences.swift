@@ -174,7 +174,9 @@ extension AlarmService {
             }
         }
         for old in existing where !keep.contains(old.id) {
-            if isRinging(old.id) { continue } // 울리는 동안은 id → 알람 매핑을 지우지 않는다
+            // 울리는 동안은 id → 알람 매핑을 지우지 않는다. 방금 울린 회차도 남긴다: 알람이 앱을 깨운 직후에는
+            // 울리는 중이라는 상태가 아직 안 들어왔을 수 있어, 여기서 취소하면 울리기 시작한 소리가 끊긴다.
+            if isRinging(old.id) || Self.firedRecently(old.fireDate, now: now) { continue }
             let id = old.id
             context.delete(old)
             try? await scheduler.cancel(id: id)
@@ -188,7 +190,16 @@ extension AlarmService {
         let rows = try context.fetch(FetchDescriptor<DayException>(predicate: #Predicate { $0.alarmID == alarmID }))
         guard !rows.isEmpty else { return }
         let live = Set(OccurrenceResolver.upcoming(schedule: alarm.schedule, exceptions: rows.map(\.value), now: now, calendar: calendar).map(\.dayKey))
-        let stale = rows.filter { !live.contains($0.dayKey) }
+        // 방금 울린 변경은 잠시 남긴다(울리는 실행 화면이 그날 메모를 찾는다). 반복 복구는 바로 된다.
+        let stale = rows.filter { row in
+            guard !live.contains(row.dayKey) else { return false }
+            let value = row.value
+            guard value.kind == .change,
+                  let day = DayKey.startOfDay(value.dayKey, calendar: calendar),
+                  let fire = calendar.date(bySettingHour: value.hour, minute: value.minute, second: 0, of: day)
+            else { return true }
+            return !Self.firedRecently(fire, now: now)
+        }
         guard !stale.isEmpty else { return }
         stale.forEach(context.delete)
         try context.save()
@@ -234,6 +245,13 @@ extension AlarmService {
         sameDay.forEach(context.delete)
         try? context.save()
         for id in ids { try? await scheduler.cancel(id: id) }
+    }
+
+    /// 울린 뒤 이 시간 동안은 대체 회차의 예약·기록·그날 변경을 지우지 않는다(퀵알람·미루기의 1시간 안전장치와 같다).
+    static let justFiredGrace: TimeInterval = 3600
+
+    static func firedRecently(_ fireDate: Date, now: Date) -> Bool {
+        fireDate <= now && now.timeIntervalSince(fireDate) < justFiredGrace
     }
 
     private func isRinging(_ id: UUID) -> Bool {

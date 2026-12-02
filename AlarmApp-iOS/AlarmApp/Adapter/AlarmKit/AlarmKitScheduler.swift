@@ -58,7 +58,8 @@ final class AlarmKitScheduler: AlarmScheduling {
     }
 
     func cancel(id: UUID) async throws {
-        guard try manager.alarms.contains(where: { $0.id == id }) else { return }
+        // 울리는 중인 알람은 취소하지 않는다(취소하면 소리가 멈춰 미션 없이 꺼진다). 끄는 것은 `stop`(미션 완료)이다.
+        guard let existing = try manager.alarms.first(where: { $0.id == id }), existing.state != .alerting else { return }
         try manager.cancel(id: id)
     }
 

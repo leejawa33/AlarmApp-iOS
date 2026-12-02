@@ -150,6 +150,31 @@ struct DayExceptionServiceTests {
         #expect(scheduler.scheduledOnce.isEmpty, "브리지도 취소")
     }
 
+    /// 버그 재현(2026-12-02): 기본 시각보다 늦게 바꾼 회차(07:00 → 09:00)가 울리는 순간, 알람이 앱을 깨워
+    /// 계획을 다시 맞추면 그 회차가 "지난 회차"로 계산돼 울리기 시작한 일회성 알람을 취소해 소리가 끊겼다.
+    /// 앱이 아직 울리는 중인 줄 모르는 경우(상태 갱신 전)에도 방금 울린 회차는 남겨야 한다.
+    @Test func justFiredLaterChangeIsNotCancelledEvenBeforeRingingIsKnown() async throws {
+        let alarm = try await makeAlarm(hour: 7)
+        let key = dayKey(plus: 1)
+        try await service.setException(for: alarm, DayExceptionValue(dayKey: key, kind: .change, hour: 9, minute: 0,
+                                                                     memoMode: .custom, memoText: "늦게 출근"))
+        let shot = try #require(try records().first { $0.role == .exception })
+        let justAfterFire = shot.fireDate.addingTimeInterval(5)
+
+        try await service.applyPlan(for: alarm, now: justAfterFire, calendar: calendar)
+        #expect(scheduler.scheduledOnce[shot.id] != nil, "울리기 시작한 회차를 취소하면 소리가 끊긴다")
+        #expect(try records().contains { $0.id == shot.id }, "울리는 동안 id → 알람 매핑 유지")
+        let info = RingInfo.resolve(mode: .live(alarmID: shot.id), catalog: try AssetCatalog.load(), context: container.mainContext)
+        #expect(info.memo == EffectiveMemo(text: "늦게 출근", shouldRead: true), "그날의 메모도 유지")
+        #expect(scheduler.scheduled[alarm.id]?.schedule.weekdays == Set(Weekday.allCases), "다음 주부터는 반복으로 복구")
+
+        // 한참 지나면 정리된다
+        try await service.applyPlan(for: alarm, now: shot.fireDate.addingTimeInterval(2 * 3600), calendar: calendar)
+        #expect(try records().isEmpty)
+        #expect(try exceptionRows().isEmpty)
+        #expect(scheduler.scheduledOnce.isEmpty)
+    }
+
     @Test func reconcileKeepsShotsAndDoesNotCancelThemAsStale() async throws {
         let alarm = try await makeAlarm()
         try await service.setException(for: alarm, change(dayKey(plus: 1)))
